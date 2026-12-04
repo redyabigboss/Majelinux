@@ -51,19 +51,19 @@ Majelinux — небольшой нативный интерфейс для Wind
 ## Скриншоты
 
 <p align="center">
-  <img src="docs/screenshots/general-1.0.0.png" alt="Главная страница" width="420">
+  <img src="docs/screenshots/general-1.0.1.png" alt="Главная страница" width="420">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/installation-1.0.0.png" alt="Страница установки" width="420">
+  <img src="docs/screenshots/installation-1.0.1.png" alt="Страница установки" width="420">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-1.0.0.png" alt="Страница настроек" width="420">
+  <img src="docs/screenshots/settings-1.0.1.png" alt="Страница настроек" width="420">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/about-1.0.0-linux.png" alt="Страница о программе" width="420">
+  <img src="docs/screenshots/about-1.0.1-linux.png" alt="Страница о программе" width="420">
 </p>
 
 ## Совместимость

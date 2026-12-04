@@ -308,7 +308,6 @@ fn tf_error(detail: &str) -> String {
     crate::i18n::tf("err.font_rename", &[("err", detail)])
 }
 
-#[cfg(test)]
 pub fn family_name(data: &[u8]) -> Result<String> {
     let count = u16_at(data, 4)? as usize;
     for index in 0..count {

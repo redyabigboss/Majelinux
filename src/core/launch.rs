@@ -6,9 +6,7 @@ use std::thread;
 
 use crate::core::settings::Settings;
 use crate::core::util::shlex_split;
-use crate::core::{
-    Error, Result, diag, install, launchopts, log, paths, process, proton, trim, update,
-};
+use crate::core::{Error, Result, diag, install, launchopts, log, paths, process, trim, update};
 use crate::i18n::{t, tf};
 
 const UPDATE_WAIT: f64 = 45.0;
@@ -297,16 +295,16 @@ pub fn launch(settings: &Settings, detach_out: Option<&Path>) -> Result<Option<i
     if install::find_launcher().is_none() {
         return Err(Error(t("err.launcher_missing")));
     }
+    process::clear_cancel();
+    fs::create_dir_all(paths::state())?;
+    install::prepare_prefix(settings)?;
+    link_steam_drive();
     ensure_compat_tool(settings);
+    install::ensure_play(settings);
     if let Err(error) = launchopts::ensure() {
         log::line(&error.to_string());
     }
     ensure_steam_running();
-    install::prepare_prefix(settings)?;
-    process::clear_cancel();
-    fs::create_dir_all(paths::state())?;
-    link_steam_drive();
-    proton::ensure_patched(&install::target(settings))?;
     let updated = apply_pending_update(settings)?;
     start_trim(settings);
     if detach_out.is_none() {

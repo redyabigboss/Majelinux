@@ -3,6 +3,7 @@ use std::collections::BinaryHeap;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::time::Instant;
 
@@ -33,11 +34,15 @@ const STEAM_CMD: &str = r#"C:\windows\system32\cmd.exe /c C:\majestic\steam-run.
 const NOLCALL_C: &str = r#"
 #include <stdlib.h>
 #include <string.h>
+static int majelinux_c_locale(const char *value) {
+    return value && (strcmp(value, "C") == 0 || strcmp(value, "POSIX") == 0);
+}
 __attribute__((constructor))
-static void nolcall_init(void) {
-    const char *v = getenv("LC_ALL");
-    if (v && strcmp(v, "C") == 0)
+static void majelinux_locale(void) {
+    if (majelinux_c_locale(getenv("LC_ALL")))
         unsetenv("LC_ALL");
+    if (majelinux_c_locale(getenv("LC_CTYPE")))
+        unsetenv("LC_CTYPE");
 }
 "#;
 
@@ -148,7 +153,9 @@ pub fn missing_packages() -> Vec<String> {
     if which("protontricks").is_none() {
         missing.push("protontricks".to_string());
     }
-    if !paths::shim_so().is_file() && which("gcc").is_none() {
+    if (!shim_binary_valid() || !shim_source_current() || !shim_stamp_current())
+        && which("gcc").is_none()
+    {
         missing.push("gcc".to_string());
     }
     missing
@@ -489,13 +496,89 @@ fn patch_steam_handler(settings: &Settings) -> Result<()> {
     Ok(())
 }
 
-fn is_shim_built() -> bool {
-    paths::shim_so().is_file()
+const PREFIX_FONTS: [(&str, bool); 20] = [
+    ("arial.ttf", false),
+    ("arialbd.ttf", false),
+    ("cour.ttf", false),
+    ("courbd.ttf", false),
+    ("georgia.ttf", false),
+    ("lucon.ttf", false),
+    ("malgun.ttf", false),
+    ("micross.ttf", false),
+    ("msgothic.ttc", false),
+    ("msyh.ttf", false),
+    ("msyhbd.ttf", false),
+    ("nirmala.ttf", false),
+    ("simsun.ttc", false),
+    ("times.ttf", false),
+    ("marlett.ttf", true),
+    ("symbol.ttf", true),
+    ("tahoma.ttf", true),
+    ("tahomabd.ttf", true),
+    ("webdings.ttf", true),
+    ("wingding.ttf", true),
+];
+
+fn shim_source() -> String {
+    NOLCALL_C.to_string()
+}
+
+fn shim_source_current() -> bool {
+    fs::read(paths::shim_c())
+        .map(|data| data == shim_source().as_bytes())
+        .unwrap_or(false)
+}
+
+fn shim_source_stamp() -> String {
+    let mut hasher = sha256::Sha256::new();
+    hasher.update(shim_source().as_bytes());
+    sha256::hex(&hasher.finish())
+}
+
+fn shim_stamp_current() -> bool {
+    fs::read_to_string(paths::shim_stamp())
+        .map(|text| text.trim() == shim_source_stamp())
+        .unwrap_or(false)
+}
+
+fn shim_binary_valid() -> bool {
+    let Ok(data) = fs::read(paths::shim_so()) else {
+        return false;
+    };
+    data.len() > 128 && data.starts_with(b"\x7fELF") && data.get(4) == Some(&2)
+}
+
+fn shim_self_test() -> bool {
+    let shim = paths::shim_so();
+    if !shim_binary_valid() {
+        return false;
+    }
+    let mut command = Command::new("/usr/bin/env");
+    command
+        .env("LC_ALL", "C")
+        .env("LC_CTYPE", "C")
+        .env("LD_PRELOAD", shim)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    match command.output() {
+        Ok(output) => {
+            output.status.success()
+                && !String::from_utf8_lossy(&output.stdout).lines().any(|line| {
+                    line.starts_with("LC_ALL=") || line.starts_with("LC_CTYPE=")
+                })
+        }
+        Err(_) => false,
+    }
 }
 
 fn build_shim() -> Result<()> {
     fs::create_dir_all(paths::state())?;
-    fs::write(paths::shim_c(), NOLCALL_C.as_bytes())?;
+    if !shim_source_current() {
+        fs::write(paths::shim_c(), shim_source().as_bytes())?;
+    }
+    let tmp = paths::state().join("nolcall.so.tmp");
+    let _ = fs::remove_file(&tmp);
     process::run_streaming(
         Path::new("gcc"),
         &[
@@ -503,13 +586,38 @@ fn build_shim() -> Result<()> {
             "-fPIC".to_string(),
             "-O2".to_string(),
             "-o".to_string(),
-            paths::shim_so().to_string_lossy().into_owned(),
+            tmp.to_string_lossy().into_owned(),
             paths::shim_c().to_string_lossy().into_owned(),
         ],
         &[],
         None,
         true,
     )?;
+    if !tmp.is_file() {
+        return Err(Error(t("err.shim")));
+    }
+    fs::rename(&tmp, paths::shim_so())?;
+    Ok(())
+}
+
+fn ensure_shim() -> Result<()> {
+    let current = shim_source_current()
+        && shim_stamp_current()
+        && shim_binary_valid()
+        && shim_self_test();
+    if current {
+        return Ok(());
+    }
+    if which("gcc").is_none() && shim_binary_valid() && shim_self_test() {
+        return Ok(());
+    }
+    log::line(&t("log.shim_rebuild"));
+    let _ = fs::remove_file(paths::shim_stamp());
+    build_shim()?;
+    if !shim_binary_valid() || !shim_self_test() {
+        return Err(Error(t("err.shim")));
+    }
+    fs::write(paths::shim_stamp(), shim_source_stamp())?;
     Ok(())
 }
 
@@ -520,6 +628,56 @@ fn is_emoji_installed() -> bool {
             .map(|meta| meta.len() > 0)
             .unwrap_or(false)
         && reg_flags().1
+}
+
+fn emoji_font_valid() -> bool {
+    let Ok(data) = fs::read(paths::emoji_ttf()) else {
+        return false;
+    };
+    if data.len() < 1024 {
+        return false;
+    }
+    let sfnt = data.starts_with(&[0x00, 0x01, 0x00, 0x00])
+        || data.starts_with(b"OTTO")
+        || data.starts_with(b"true")
+        || data.starts_with(b"ttcf");
+    sfnt
+        && font::family_name(&data)
+            .map(|name| name == paths::EMOJI_FAMILY)
+            .unwrap_or(false)
+}
+
+fn emoji_current() -> bool {
+    is_emoji_installed() && emoji_font_valid()
+}
+
+fn repair_prefix_fonts(settings: &Settings) -> usize {
+    let runtime = proton::runtime_dir(&proton_dir(settings));
+    let dir = paths::pfx().join("drive_c/windows/Fonts");
+    if fs::create_dir_all(&dir).is_err() {
+        return 0;
+    }
+    let mut repaired = 0usize;
+    for (name, wine) in PREFIX_FONTS {
+        let dest = dir.join(name);
+        if dest.is_file() {
+            continue;
+        }
+        let base = if wine {
+            runtime.join("share/wine/fonts")
+        } else {
+            runtime.join("share/fonts")
+        };
+        let source = base.join(name);
+        if !source.is_file() {
+            continue;
+        }
+        let _ = fs::remove_file(&dest);
+        if std::os::unix::fs::symlink(&source, &dest).is_ok() {
+            repaired += 1;
+        }
+    }
+    repaired
 }
 
 fn emoji_source() -> Result<PathBuf> {
@@ -576,7 +734,7 @@ fn step_done_for(target: &proton::Target, index: usize) -> bool {
         3 => is_launcher_installed(),
         4 => is_steam_handler_patched(),
         5 => is_emoji_installed(),
-        6 => is_shim_built(),
+        6 => shim_binary_valid() && shim_source_current() && shim_stamp_current(),
         _ => false,
     }
 }
@@ -613,8 +771,52 @@ fn run_step(settings: &Settings, target: &proton::Target, index: usize) -> Resul
         3 => install_launcher(),
         4 => patch_steam_handler(settings),
         5 => install_emoji(settings),
-        6 => build_shim(),
+        6 => ensure_shim(),
         _ => Ok(()),
+    }
+}
+
+fn repair_step(settings: &Settings, target: &proton::Target, index: usize) {
+    let key = STEP_KEYS[index];
+    log::line(&tf("gui.step_run", &[("title", &t(key))]));
+    match run_step(settings, target, index) {
+        Ok(()) => log::line(&tf("gui.step_done", &[("title", &t(key))])),
+        Err(error) => log::line(&tf(
+            "gui.step_warn",
+            &[("title", &t(key)), ("err", &error.to_string())],
+        )),
+    }
+}
+
+pub fn ensure_play(settings: &Settings) {
+    if process::cancelled() {
+        return;
+    }
+    let target = target(settings);
+    for index in [0usize, 1, 2, 3, 4] {
+        if process::cancelled() {
+            return;
+        }
+        if step_done_for(&target, index) {
+            continue;
+        }
+        repair_step(settings, &target, index);
+    }
+    if !emoji_current() {
+        repair_step(settings, &target, 5);
+    }
+    if let Err(error) = ensure_shim() {
+        log::line(&tf(
+            "gui.step_warn",
+            &[("title", &t("step.ru_fix")), ("err", &error.to_string())],
+        ));
+    }
+    let repaired = repair_prefix_fonts(settings);
+    if repaired > 0 {
+        log::line(&tf(
+            "log.fonts_repaired",
+            &[("count", &repaired.to_string())],
+        ));
     }
 }
 

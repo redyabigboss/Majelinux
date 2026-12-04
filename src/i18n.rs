@@ -135,6 +135,11 @@ static TABLE: &[(&str, &str, &str)] = &[
         "emoji-шрифт не зарегистрировался в реестре префикса.",
     ),
     (
+        "err.shim",
+        "Failed to build or verify the Russian locale shim.",
+        "Не удалось собрать или проверить шим русской локали.",
+    ),
+    (
         "err.gta_missing",
         "GTA V not found. Install it via Steam and run it once.",
         "GTA V не найдена. Установи её через Steam и запусти один раз.",
@@ -158,6 +163,16 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("diag.not_loaded", "NOT loaded", "НЕ загружен"),
     ("diag.unset", "unset", "не задан"),
     ("log.downloading", "Downloading {url}", "Скачиваю {url}"),
+    (
+        "log.shim_rebuild",
+        "Rebuilding the Russian locale shim…",
+        "Пересобираю шим русской локали…",
+    ),
+    (
+        "log.fonts_repaired",
+        "Restored {count} missing font link(s) in the prefix",
+        "Восстановлено ссылок на шрифты в префиксе: {count}",
+    ),
     (
         "log.prefix_prepare",
         "Preparing the Proton prefix for the selected Proton build…",

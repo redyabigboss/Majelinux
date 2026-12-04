@@ -91,6 +91,10 @@ pub fn shim_c() -> PathBuf {
     state().join("nolcall.c")
 }
 
+pub fn shim_stamp() -> PathBuf {
+    state().join("nolcall.stamp")
+}
+
 pub fn cache() -> PathBuf {
     xdg("XDG_CACHE_HOME", ".cache").join(APP_NAME)
 }

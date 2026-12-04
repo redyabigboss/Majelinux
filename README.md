@@ -1,6 +1,6 @@
 # Majelinux
 
-**Native Rust launcher for Majestic RP on Linux.**
+**Native Rust Launcher for Majestic RP on Linux.**
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -30,7 +30,7 @@
 
 ## About
 
-Majelinux is a small, native Linux front-end for the Windows Majestic RP launcher. It prepares the Grand Theft Auto V Proton prefix, installs the components the original launcher needs, applies a narrow Wine compatibility patch to the selected Proton build, and starts the original `Majestic Launcher.exe` inside the GTA V compatibility environment.
+Majelinux is a small, native Linux front-end for the Windows Majestic RP Launcher. It prepares the Grand Theft Auto V Proton prefix, installs the components the original Launcher needs, applies a narrow Wine compatibility patch to the selected Proton build, and starts the original `Majestic Launcher.exe` inside the GTA V compatibility environment.
 
 The program is written in Rust and draws its GTK 3 interface through direct FFI calls. It has no third-party Rust dependencies and ships as a single ELF binary.
 
@@ -38,9 +38,10 @@ What it does:
 
 - Detects Proton builds in Steam libraries, `compatibilitytools.d`, Flatpak Steam, Snap Steam, system folders, Heroic and Lutris, and accepts custom Proton folders.
 - Installs the original Majestic Launcher, PowerShell, the `steam://` handler, an emoji font and a Russian keyboard-layout fix inside the GTA V prefix.
+- Verifies those components on every **Play** and repairs prefix fonts, the emoji font, the `steam://` handler and the Russian layout fix when they are missing or outdated.
 - Applies an in-place `ntdll.so` compatibility patch to the selected Proton build only when the expected code sequence is present. The original file is backed up first.
 - Writes the Steam compatibility-tool mapping for app `271590`, adds `PROTON_ENABLE_WAYLAND=0` to the Steam launch options when it is missing, and starts Steam when needed.
-- Launches the original launcher through `protontricks-launch` with the correct Steam compatibility environment.
+- Launches the original Launcher through `protontricks-launch` with the correct Steam compatibility environment.
 - Keeps the interface on the current page while Proton is being changed.
 - Supports English and Russian, live installation logs, a debug window, and an update checker with SHA-256 verification.
 - Can suspend the original Majestic Launcher after the game has been running for a while, reducing CPU and GPU load without terminating the Wine session.
@@ -74,11 +75,11 @@ The GTA V game files are not modified.
 | --- | :---: | --- |
 | Grand Theft Auto V — Steam, Legacy edition | ✅ Supported | App ID `271590` |
 | Grand Theft Auto V — Enhanced edition | ❌ Not supported | Different executable and compatibility requirements |
-| Grand Theft Auto V — Rockstar Games Launcher | ❌ Not supported | The launcher expects the Steam prefix layout |
-| Grand Theft Auto V — Epic Games Store | ❌ Not supported | The launcher expects the Steam prefix layout |
+| Grand Theft Auto V — Rockstar Games Launcher | ❌ Not supported | The Launcher expects the Steam prefix layout |
+| Grand Theft Auto V — Epic Games Store | ❌ Not supported | The Launcher expects the Steam prefix layout |
 | Proton Experimental | ✅ Supported | The recommended and tested build |
 | Other Proton versions (stable branches, GE-Proton, custom builds) | ⚠️ Needs testing | Detection works, stability is not guaranteed |
-| Linux x86_64, X11 or Wayland session | ✅ Supported | The Windows launcher runs through Proton |
+| Linux x86_64, X11 or Wayland session | ✅ Supported | The Windows Launcher runs through Proton |
 | Windows, macOS | ❌ Not supported | Linux-only |
 
 The Proton selector can list other builds because users may want to experiment. Listing a build is not a compatibility promise.
@@ -106,7 +107,7 @@ If other options are already present, keep them and put the variable before them
 PROTON_ENABLE_WAYLAND=0 DXVK_HUD=1 %command%
 ```
 
-Without `PROTON_ENABLE_WAYLAND=0`, the Wine/Proton Wayland driver can make the original launcher unstable or prevent it from starting. Majelinux also adds this variable automatically to `localconfig.vdf` when it is missing, and exports it in the environment used by **Play**, but the Steam launch option above remains the recommended setup because Steam and other tools read it directly.
+Without `PROTON_ENABLE_WAYLAND=0`, the Wine/Proton Wayland driver can make the original Launcher unstable or prevent it from starting. Majelinux also adds this variable automatically to `localconfig.vdf` when it is missing, and exports it in the environment used by **Play**, but the Steam launch option above remains the recommended setup because Steam and other tools read it directly.
 
 ## Requirements
 
@@ -190,7 +191,7 @@ Changing the Proton mapping requires Steam to be closed. Majelinux closes Steam,
 | --- | --- |
 | **General** | Starts the game and shows the current state |
 | **Installation** | Runs the seven installation steps, shows package requirements and live logs |
-| **Settings** | Interface language, Proton selection, custom Proton folders, launcher arguments |
+| **Settings** | Interface language, Proton selection, custom Proton folders, Launcher arguments |
 | **Additionally** | Debug mode with a live log window |
 | **About** | Version, project link, license and update checker |
 
@@ -201,10 +202,10 @@ Changing the Proton mapping requires Steam to be closed. Majelinux closes Steam,
 | Proton patch | Applies the `ntdll.so` compatibility fix to the selected Proton build |
 | Proton for GTA V | Writes the compatibility-tool mapping for app `271590` into Steam `config.vdf` |
 | PowerShell in prefix | Installs PowerShell into the GTA V prefix with `protontricks` |
-| Majestic launcher | Downloads and runs `MajesticLauncherSetup.exe` inside the prefix |
+| Majestic Launcher | Downloads and runs `MajesticLauncherSetup.exe` inside the prefix |
 | steam:// handler | Creates `C:\majestic\steam-run.bat` and registers the `steam://` URL handler |
 | Emoji font | Installs a renamed Twemoji font as `seguiemj.ttf` (optional) |
-| Russian layout fix | Builds `nolcall.so`, which removes `LC_ALL=C` from the launcher environment |
+| Russian layout fix | Builds `nolcall.so`, which removes `LC_ALL=C` from the Launcher environment. The shim is verified and rebuilt automatically on every **Play**. |
 
 ### Launcher arguments
 
@@ -222,7 +223,7 @@ After GTA V has been running for the configured delay, Majelinux can reduce the 
 
 | Mode | Behaviour |
 | --- | --- |
-| `suspend` | Sends `SIGSTOP` to all Majestic Launcher processes, hides their windows, and resumes them if the game returns. After the game exits, the launcher is terminated with `SIGTERM`, then `SIGKILL` after two seconds. This is the default and the safest mode. |
+| `suspend` | Sends `SIGSTOP` to all Majestic Launcher processes, hides their windows, and resumes them if the game returns. After the game exits, the Launcher is terminated with `SIGTERM`, then `SIGKILL` after two seconds. This is the default and the safest mode. |
 | `renderers` | Repeatedly terminates Majestic Launcher CEF renderer processes while the game runs. |
 | `all` | Terminates all Majestic Launcher processes after the delay. This can end the Wine session and disconnect the game. A guard file disables this mode after a detected failure. |
 | `off` | No cleanup. |
@@ -250,7 +251,7 @@ Majelinux --trim-launcher <off|renderers|all|suspend> <delay-seconds>
 Majelinux --wait-pid <pid>
 ```
 
-`--trim-launcher` is used internally by the launcher cleanup process. `--wait-pid` is used by the self-updater to wait for the old process to exit before starting the new binary.
+`--trim-launcher` is used internally by the Launcher cleanup process. `--wait-pid` is used by the self-updater to wait for the old process to exit before starting the new binary.
 
 ### Environment
 
@@ -281,7 +282,7 @@ Majelinux --wait-pid <pid>
 ### Launch flow
 
 1. Load settings and migrate the old state directory when needed.
-2. Check that the original launcher exists in the GTA V prefix.
+2. Check that the original Launcher exists in the GTA V prefix.
 3. Check for `protontricks` and `gcc`, and wait for the user to install missing packages.
 4. Ensure Steam is running.
 5. Prepare the GTA V prefix for the selected Proton build when its `config_info` does not match.
@@ -289,11 +290,11 @@ Majelinux --wait-pid <pid>
 7. Apply the Proton `ntdll.so` patch when the exact compatible sequence is present.
 8. Run a pending Majestic Launcher update if one is waiting in the prefix.
 9. Create the `S:` drive link to the Steam library.
-10. Start the launcher with `protontricks-launch --appid 271590 <launcher> <arguments>`, using the GTA V compatibility data path, Steam client path and app IDs.
-11. Start the launcher cleanup watcher after the game process appears.
-12. In debug mode, watch new Wine processes in the log, tail the launcher output, and keep the interface responsive.
+10. Start the Launcher with `protontricks-launch --appid 271590 <launcher> <arguments>`, using the GTA V compatibility data path, Steam client path and app IDs.
+11. Start the Launcher cleanup watcher after the game process appears.
+12. In debug mode, watch new Wine processes in the log, tail the Launcher output, and keep the interface responsive.
 
-The original launcher is not replaced. Majelinux starts it inside the same Proton prefix that Steam uses for GTA V, so the game, the launcher and the Majestic RP client share one Wine environment.
+The original Launcher is not replaced. Majelinux starts it inside the same Proton prefix that Steam uses for GTA V, so the game, the Launcher and the Majestic RP client share one Wine environment.
 
 ### Project structure
 
@@ -345,7 +346,7 @@ Majelinux/
 
 ### Proton patch
 
-The patch targets a single instruction sequence in `ntdll.so`. It restores the Windows `RCX` register when a syscall returns, which the original launcher expects from Wine. Majelinux:
+The patch targets a single instruction sequence in `ntdll.so`. It restores the Windows `RCX` register when a syscall returns, which the original Launcher expects from Wine. Majelinux:
 
 - reads the selected Proton build;
 - counts the exact sequence;
@@ -370,7 +371,7 @@ Package-managed installations under `/usr`, `/nix/store` or `/app` refuse self-u
 
 ### Logs
 
-Every launch creates a timestamped log in `~/.local/state/Majelinux/logs/`. The Installation and Debug pages show the live log. Old logs are cleaned up on startup. The launcher cleanup writes its decisions to `trim.log`.
+Every launch creates a timestamped log in `~/.local/state/Majelinux/logs/`. The Installation and Debug pages show the live log. Old logs are cleaned up on startup. The Launcher cleanup writes its decisions to `trim.log`.
 
 ## Troubleshooting
 
@@ -380,15 +381,15 @@ Every launch creates a timestamped log in `~/.local/state/Majelinux/logs/`. The 
 | `Majelinux is already running` | Close the other instance. The lock is released automatically when the process exits. |
 | `GTA V not found` | Install the Steam Legacy edition and start it once from Steam. |
 | `Prefix 271590 not found` | Start GTA V once from Steam so the Proton prefix is created. |
-| `Launcher not found in the prefix` | Run **Installation** again and complete the **Majestic launcher** step. |
+| `Launcher not found in the prefix` | Run **Installation** again and complete the **Majestic Launcher** step. |
 | `Steam did not close` | Close Steam manually and press **Play** again. The compatibility mapping is written only while Steam is stopped. |
 | `Pattern found N times ... nothing was changed` | The selected Proton build is not compatible with the patch. Use Proton Experimental. |
 | `The release has no checksum for this build` | The release is incomplete or the network returned an HTML page. Retry later. |
 | `The downloaded file does not match its checksum` | Delete `~/.local/state/Majelinux/update/` and try again. |
 | `Majelinux is installed by a package manager` | Update the package with your package manager instead of the built-in updater. |
 | Launcher or game crashes on start | Set `PROTON_ENABLE_WAYLAND=0 %command%`, select Proton Experimental, and inspect the latest log. |
-| No game window after **Play** | Check the launch log, make sure the original launcher is installed, and verify that the `steam://` handler step is complete. |
-| Emoji are missing in the launcher | The emoji step is optional; rerun it from **Installation**. |
+| No game window after **Play** | Check the launch log, make sure the original Launcher is installed, and verify that the `steam://` handler step is complete. |
+| Emoji are missing in the Launcher | The emoji step is optional; rerun it from **Installation**. |
 | Launcher stays on screen during the game | Check `~/.local/state/Majelinux/logs/trim.log`; the default delay is 60 seconds and the mode is `suspend`. |
 | Update check fails on startup | Automatic checks fail silently; open **About** and run a manual check to see the error. |
 
@@ -403,7 +404,7 @@ No. It works with the Proton prefix, the selected Proton build, Steam configurat
 No. Only the Legacy edition is supported.
 
 **Does it work with the Rockstar Games Launcher or Epic Games Store version?**
-No. The launcher expects the Steam prefix and Steam app ID `271590`.
+No. The Launcher expects the Steam prefix and Steam app ID `271590`.
 
 **Does it download GTA V?**
 No. GTA V must be installed and owned on Steam.
@@ -414,8 +415,8 @@ The selector can detect and try other builds, but only Proton Experimental is of
 **Why does changing Proton close Steam?**
 Steam keeps `config.vdf` open and may overwrite changes. Majelinux closes Steam, writes the compatibility mapping, verifies it, and starts Steam again.
 
-**Why is the original launcher suspended instead of closed?**
-Closing the launcher can tear down the Wine session and disconnect the game. Suspension stops CPU and GPU work while keeping the session alive. After the game exits, the launcher is terminated and the resources are released.
+**Why is the original Launcher suspended instead of closed?**
+Closing the Launcher can tear down the Wine session and disconnect the game. Suspension stops CPU and GPU work while keeping the session alive. After the game exits, the Launcher is terminated and the resources are released.
 
 **Is there a CLI-only mode?**
 No. The program requires a graphical session. The command-line flags are limited to version output and internal helper modes.

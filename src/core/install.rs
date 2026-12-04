@@ -564,9 +564,9 @@ fn shim_self_test() -> bool {
     match command.output() {
         Ok(output) => {
             output.status.success()
-                && !String::from_utf8_lossy(&output.stdout).lines().any(|line| {
-                    line.starts_with("LC_ALL=") || line.starts_with("LC_CTYPE=")
-                })
+                && !String::from_utf8_lossy(&output.stdout)
+                    .lines()
+                    .any(|line| line.starts_with("LC_ALL=") || line.starts_with("LC_CTYPE="))
         }
         Err(_) => false,
     }
@@ -601,10 +601,8 @@ fn build_shim() -> Result<()> {
 }
 
 fn ensure_shim() -> Result<()> {
-    let current = shim_source_current()
-        && shim_stamp_current()
-        && shim_binary_valid()
-        && shim_self_test();
+    let current =
+        shim_source_current() && shim_stamp_current() && shim_binary_valid() && shim_self_test();
     if current {
         return Ok(());
     }
@@ -641,10 +639,9 @@ fn emoji_font_valid() -> bool {
         || data.starts_with(b"OTTO")
         || data.starts_with(b"true")
         || data.starts_with(b"ttcf");
-    sfnt
-        && font::family_name(&data)
-            .map(|name| name == paths::EMOJI_FAMILY)
-            .unwrap_or(false)
+    sfnt && font::family_name(&data)
+        .map(|name| name == paths::EMOJI_FAMILY)
+        .unwrap_or(false)
 }
 
 fn emoji_current() -> bool {

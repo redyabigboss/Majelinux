@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Majelinux
-Comment=Native Rust launcher for Majestic RP on Linux
+Comment=Native Rust Launcher for Majestic RP on Linux
 Exec=Majelinux
 Icon=Majelinux
 Terminal=false

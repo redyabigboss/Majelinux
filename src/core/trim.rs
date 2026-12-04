@@ -171,7 +171,7 @@ pub fn run(requested: Mode, delay: u64) -> i32 {
     let seen = Instant::now();
     while seen.elapsed() < Duration::from_secs(delay) {
         if process::game_pids().is_empty() {
-            note("game ended before the launcher was trimmed");
+            note("game ended before the Launcher was trimmed");
             return 0;
         }
         sleep(POLL);
@@ -180,14 +180,14 @@ pub fn run(requested: Mode, delay: u64) -> i32 {
         Mode::Off => {}
         Mode::All => {
             let pids = process::launcher_pids();
-            note(&format!("killing {} launcher processes", pids.len()));
+            note(&format!("killing {} Launcher processes", pids.len()));
             kill_all(&pids);
             sleep(AFTER_KILL);
             if process::game_pids().is_empty() {
-                note("game ended after the launcher was killed");
+                note("game ended after the Launcher was killed");
                 let _ = fs::write(guard_path(), "");
             } else {
-                note("game is still running after the launcher was killed");
+                note("game is still running after the Launcher was killed");
             }
         }
         Mode::Renderers => loop {
@@ -198,7 +198,7 @@ pub fn run(requested: Mode, delay: u64) -> i32 {
             let pids = process::launcher_renderer_pids();
             if !pids.is_empty() {
                 note(&format!(
-                    "killing {} launcher renderer processes",
+                    "killing {} Launcher renderer processes",
                     pids.len()
                 ));
                 kill_all(&pids);
@@ -208,10 +208,10 @@ pub fn run(requested: Mode, delay: u64) -> i32 {
         Mode::Suspend => {
             let pids = suspend_launcher();
             if pids.is_empty() {
-                note("launcher is not running");
+                note("Launcher is not running");
                 return 0;
             }
-            note(&format!("suspended {} launcher processes", pids.len()));
+            note(&format!("suspended {} Launcher processes", pids.len()));
             loop {
                 while !process::game_pids().is_empty() {
                     sleep(POLL);
@@ -228,7 +228,7 @@ pub fn run(requested: Mode, delay: u64) -> i32 {
                 }
             }
             terminate_launcher(&pids);
-            note("launcher terminated after game exit");
+            note("Launcher terminated after game exit");
         }
     }
     0

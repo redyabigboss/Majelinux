@@ -54,7 +54,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("status.cmd_copied", "Command copied", "Команда скопирована"),
     (
         "install.desc",
-        "Installs the components the launcher needs. Steps that are already done are skipped.",
+        "Installs the components the Launcher needs. Steps that are already done are skipped.",
         "Ставит компоненты, нужные лаунчеру. Уже выполненные шаги пропускаются.",
     ),
     ("install.status.idle", "Not installed", "Не установлено"),
@@ -189,7 +189,7 @@ static TABLE: &[(&str, &str, &str)] = &[
         "PowerShell in prefix",
         "PowerShell в префиксе",
     ),
-    ("step.launcher", "Majestic launcher", "Лаунчер Majestic"),
+    ("step.launcher", "Majestic Launcher", "Лаунчер Majestic"),
     ("step.handler", "steam:// handler", "Обработчик steam://"),
     ("step.emoji", "Emoji font", "Шрифт эмодзи"),
     (
@@ -219,7 +219,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ),
     (
         "gui.launching",
-        "[gui] Starting the launcher",
+        "[gui] Starting the Launcher",
         "[gui] Запускаю лаунчер",
     ),
     (
@@ -291,7 +291,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("about.version", "Version {version}", "Версия {version}"),
     (
         "about.tagline",
-        "Native Rust launcher for Majestic RP on Linux",
+        "Native Rust Launcher for Majestic RP on Linux",
         "Нативный Rust-лаунчер Majestic RP на Linux",
     ),
     ("about.project", "Project", "Проект"),
@@ -307,7 +307,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("status.log_copied", "Log copied", "Лог скопирован"),
     (
         "status.launcher_running",
-        "Close the Majestic launcher before installing. The installer rewrites the same Proton prefix that the launcher is using.",
+        "Close the Majestic Launcher before installing. The installer rewrites the same Proton prefix that the Launcher is using.",
         "Закрой лаунчер Majestic перед установкой. Установщик изменяет тот же префикс Proton, который использует лаунчер.",
     ),
     ("btn.play", "Play", "Играть"),
@@ -350,7 +350,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("settings.args.title", "Arguments", "Аргументы"),
     (
         "settings.args.desc",
-        "Passed to the launcher on start",
+        "Passed to the Launcher on start",
         "Передаются лаунчеру при запуске",
     ),
     ("step.compat", "Proton for GTA V", "Proton для GTA V"),
@@ -376,7 +376,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ),
     (
         "gui.launch_failed",
-        "The launcher exited right after start (code {code}). Check the log.",
+        "The Launcher exited right after start (code {code}). Check the log.",
         "Лаунчер завершился сразу после запуска (код {code}). Смотри лог.",
     ),
     ("status.starting", "Starting…", "Запуск…"),
@@ -561,11 +561,11 @@ static TABLE: &[(&str, &str, &str)] = &[
     ),
     ("debug.title", "Majelinux — Debug", "Majelinux — Отладка"),
     ("debug.stop_prefix", "Stop prefix", "Остановить префикс"),
-    ("debug.back", "Back to launcher", "Вернуться в лаунчер"),
+    ("debug.back", "Back to Launcher", "Вернуться в лаунчер"),
     ("debug.finished", "Finished", "Завершено"),
     (
         "debug.confirm_close",
-        "The launcher is still running. Stop the prefix and close the window?",
+        "The Launcher is still running. Stop the prefix and close the window?",
         "Лаунчер ещё работает. Остановить префикс и закрыть окно?",
     ),
     (

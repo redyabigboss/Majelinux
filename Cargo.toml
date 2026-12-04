@@ -2,7 +2,7 @@
 name = "Majelinux"
 version = "1.0.1"
 edition = "2024"
-description = "Majelinux — native Rust launcher for Majestic RP on Linux (GTK 3, any Proton)"
+description = "Majelinux — native Rust Launcher for Majestic RP on Linux (GTK 3, any Proton)"
 license = "MIT"
 repository = "https://github.com/redyabigboss/Majelinux"
 
